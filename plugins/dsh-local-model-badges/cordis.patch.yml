@@ -1,0 +1,4 @@
+# 本地模型徽标 bundle：Host 侧是一个空挂载，徽标由 client.js 渲染。
+- insert:
+    - id: local-model-badges
+      name: dsh-local-model-badges

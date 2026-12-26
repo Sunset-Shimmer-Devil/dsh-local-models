@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local model badges",
+    "description": "Shows the badges '本地版小模型 qwen' and '本地版小模型 deepseek' in front of the local Ollama models in DSH's model picker."
+  }
+}

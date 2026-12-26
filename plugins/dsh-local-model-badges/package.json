@@ -1,0 +1,42 @@
+{
+  "name": "dsh-local-model-badges",
+  "version": "1.0.0",
+  "private": true,
+  "description": "给本机 Ollama 的 Qwen / DeepSeek 小模型加上「本地版小模型 qwen / deepseek」模型徽标。",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "ollama",
+    "local-models"
+  ],
+  "license": "MIT"
+}

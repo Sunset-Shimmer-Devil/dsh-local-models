@@ -1,0 +1,4 @@
+# 本地模型工具精简 bundle：Host 插件，无客户端部分。
+- insert:
+    - id: local-model-tools
+      name: dsh-local-model-tools

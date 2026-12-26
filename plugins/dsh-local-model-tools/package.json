@@ -1,0 +1,35 @@
+{
+  "name": "dsh-local-model-tools",
+  "version": "2.1.0",
+  "private": true,
+  "description": "使用本机 Ollama 本地模型时隐藏全局 MCP/插件工具，并提供 local_tools_search/use/clear 按需启用少量工具，避免上下文被几百个工具定义撑爆。",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.2.0-0 <0.3.0-0"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "ollama",
+    "local-models"
+  ],
+  "license": "MIT"
+}

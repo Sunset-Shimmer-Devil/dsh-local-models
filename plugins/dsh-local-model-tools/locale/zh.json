@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "本地模型工具精简",
+    "description": "使用本地 Ollama 模型时只保留核心内置工具（bash、读写文件、Web、skill、todo、后台 job 等），隐藏全局 MCP/插件及重型 preset 工具；并提供 local_tools_search / local_tools_use / local_tools_clear 按需启用最多 4 个插件工具。"
+  }
+}

@@ -1,0 +1,49 @@
+# Merge this entry into the top-level list in:
+#   $DSH_HOME/profiles/desktop/cordis.patch.yml
+# Do not replace the whole file. The `llm-pi-ai` row may already exist in some
+# profiles; if so, merge `providers.local-ollama` into its config instead.
+#
+# The provider is unauthenticated locally; "Bearer ollama" is a placeholder
+# required by the OpenAI-compatible adapter for a local server.
+- id: llm-pi-ai
+  config:
+    providers:
+      local-ollama:
+        displayName: 本地模型（Ollama）
+        api: openai-completions
+        baseURL: http://127.0.0.1:11434/v1
+        headers:
+          Authorization: "Bearer ollama"
+        compat:
+          supportsDeveloperRole: false
+          maxTokensField: max_tokens
+          supportsReasoningEffort: true
+        # CPU prefill/generation is slow; give long requests time to complete.
+        timeoutMs: 3600000
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 0
+        reasoning: off
+        models:
+          - id: qwen3.5:4b-local
+            name: Qwen3.5-4B
+            contextWindow: 131072
+            maxTokens: 4096
+            input: [text, image]
+            reasoningEfforts:
+              off: none
+              low: low
+              medium: medium
+              high: high
+          - id: deepseek-r1:8b-local
+            name: DeepSeek-R1-8B
+            # The actual Ollama window is 32768. DSH's default compaction reserves
+            # 65536 headroom tokens + completion tokens; declaring 32768 directly
+            # makes model switching fail with MODEL_SWITCH_COMPACTION_FAILED.
+            # Declaring 98304 makes DSH compact at 98304 - 4096 - 65536 = 28672,
+            # inside the real 32K window. See docs/TROUBLESHOOTING.md.
+            contextWindow: 98304
+            maxTokens: 4096
+            input: [text]
+            reasoningEfforts: false

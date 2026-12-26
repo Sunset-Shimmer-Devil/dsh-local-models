@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local model tool trimming",
+    "description": "For local Ollama sessions, keeps only a core set of built-in tools (bash, file editing, web, skills, todos, background jobs) and hides global MCP/plugin and heavier preset tools. Adds local_tools_search, local_tools_use, and local_tools_clear to enable up to 4 relevant plugin tools on demand."
+  }
+}
