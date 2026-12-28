@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "本地 Ollama 长请求超时修复",
+    "description": "把发往本机 Ollama（127.0.0.1 / localhost 的 11434 端口）的请求从 Node 内置 fetch 换成无 5 分钟响应头超时的 node:http 实现，避免 CPU 预填充较慢的长 prompt 在模型回答前就被中断；其它请求不受影响。"
+  }
+}

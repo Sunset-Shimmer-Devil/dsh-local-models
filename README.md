@@ -31,10 +31,12 @@ dsh-local-models/
 │   └── deepseek-r1-0528-tools.template
 ├── plugins/
 │   ├── dsh-local-model-tools/         # 工具精简 + 按需加载（Host 插件）
-│   └── dsh-local-model-badges/        # 模型选择器徽标（Web Client 插件）
+│   ├── dsh-local-model-badges/        # 模型选择器徽标（Web Client 插件）
+│   └── dsh-local-ollama-fetch/        # 本地 Ollama 长请求响应头超时修复（Host 插件）
 ├── docs/
 │   ├── TROUBLESHOOTING.md             # 问题、根因、解决过程
-│   └── TEST-RESULTS.md                # 两个模型的分别测试结果
+│   ├── TEST-RESULTS.md                # 两个模型的分别测试结果
+│   └── WORKLOG-2026-12-28-qwen-fetch-timeout.md  # 5 分钟响应头超时故障完整工作日志
 ├── scripts/
 │   ├── setup-ollama.sh                # pull + create 两个本地别名
 │   └── test-models.py                 # 直接测试 Ollama 模型的小脚本
@@ -106,6 +108,11 @@ Ollama 的 `deepseek-r1:8b` 虽然 `/api/show` 报告 `tools` 能力，但原始
   `98304 - 4096 - 65536 = 28672`，仍在实际 32K 窗口内。
 - 本机 CPU 预填充/生成较慢，请求超时上调到 3600000ms，流空闲超时 1800000ms，
   retryPolicy 设为不自动重试（避免慢请求被重复放大）。
+- `timeoutMs` 不会改掉 Node.js 内置 fetch（undici）默认的 5 分钟
+  `headersTimeout`。本地 Qwen 的 1.6 万 token 提示词预填充超过 5 分钟时仍会以
+  `Request timed out ... waiting for response headers` 失败。Host 插件
+  `dsh-local-ollama-fetch` 把发往 `127.0.0.1/localhost:11434` 的 fetch 换成
+  无 5 分钟响应头上限的 `node:http` 实现，其它请求不变。
 - Qwen 与 DeepSeek 的 `maxTokens` 均为 4096。
 
 ## 快速安装
@@ -140,18 +147,20 @@ $DSH_HOME/profiles/desktop/cordis.patch.yml
 `providers.local-ollama` 合并进已有 config。`Authorization: Bearer ollama` 是
 本地 Ollama 不需要鉴权时的占位值。
 
-### 3. 安装两个 DSH 插件
+### 3. 安装三个 DSH 插件
 
 通过 DSH 的 Plugin Manager：
 
 - `Add plugin` 选择本地目录 `plugins/dsh-local-model-tools`
 - `Add plugin` 选择本地目录 `plugins/dsh-local-model-badges`
+- `Add plugin` 选择本地目录 `plugins/dsh-local-ollama-fetch`
 
 或者使用带 `plugin_manager` 工具的会话执行：
 
 ```text
 install_bundle target=<本仓库绝对路径>/plugins/dsh-local-model-tools
 install_bundle target=<本仓库绝对路径>/plugins/dsh-local-model-badges
+install_bundle target=<本仓库绝对路径>/plugins/dsh-local-ollama-fetch
 ```
 
 `dsh-local-model-tools` 声明了对 DSH 安装内的 `@deepseek-ai/dsh-tools` 的

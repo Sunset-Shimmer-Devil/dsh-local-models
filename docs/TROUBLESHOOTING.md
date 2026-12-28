@@ -225,6 +225,45 @@ maxTokens: 4096
 仍无法改变的事实：这是 2019 款 8 核 Intel CPU、无 GPU 推理，本地模型只适合
 轻量、可等待的任务。
 
+### 4.1 2026-12-28 复现：5 分钟 headersTimeout 仍在杀请求
+
+调大 `timeoutMs` 之后，桌面会话里仍然出现：
+
+```text
+Request timed out. Node.js fetch timed out waiting for response headers;
+configure a matching undici fetch and fetchOptions.dispatcher with an Agent
+whose headersTimeout is at least the SDK timeout.  (code: TIMEOUT)
+```
+
+对应会话日志里 `inputTokens` / `outputTokens` 都是 0；Ollama 日志显示主请求
+`n_tokens` 约 15,945–16,062，CPU 预填充约 43–55 token/s，到达 12,288 token
+时已用 285 秒，约 5 分 10 秒时客户端断开，Ollama 返回 500
+（`aborting completion request due to client closing the connection`）。
+
+根因是 pi-ai 的 `openai-completions` 适配器调用 OpenAI SDK 时没有传入自定义
+`fetch`：Node.js 内置 fetch（undici）的默认 `headersTimeout` 仍是 300,000ms
+（5 分钟），`timeoutMs: 3600000` 只作用于 SDK 侧超时。Ollama 在预填充完成、
+开始生成后才发响应头，因此 1.6 万 token 的 CPU 预填充必然超过 5 分钟。
+
+解决：新增 Host 插件 `plugins/dsh-local-ollama-fetch`。它包装
+`globalThis.fetch`，对 `http://127.0.0.1:11434/` 与
+`http://localhost:11434/` 改用基于 Node 内置 `node:http` 的 fetch 实现，
+等待响应头不再有 5 分钟硬上限（由 SDK `timeoutMs` 与 DSH
+`streamIdleTimeoutMs` 控制）；其它 URL 仍走原始 fetch。
+
+注意：不能直接在插件里裸导入 `undici`：DSH 的插件模块解析表只覆盖安装依赖图
+内的包，`import 'undici'` 会报 `ERR_MODULE_NOT_FOUND`（即使
+`app.asar/node_modules/undici` 存在）。`node:http` 实现零依赖且已在 headless
+隔离 profile 中验证：
+
+- 短提示词（4,025 token）正常回答 `你好`；
+- 长提示词（19,038 token）请求耗时 7 分 20 秒（超过旧的 5 分钟上限）后返回
+  200，模型回答 `测试成功。`；
+- mock 服务器单测验证慢响应头（1.2 秒延迟）可正常返回、AbortSignal 中止时报
+  `AbortError`、URL 过滤只命中 11434 端口的 127.0.0.1/localhost。
+
+完整复盘与证据见 [WORKLOG-2026-12-28-qwen-fetch-timeout.md](WORKLOG-2026-12-28-qwen-fetch-timeout.md)。
+
 ---
 
 ## 5. 其他说明

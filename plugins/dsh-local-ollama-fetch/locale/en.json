@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local Ollama fetch timeout",
+    "description": "Replaces Node's built-in fetch for requests to local Ollama (127.0.0.1 / localhost port 11434) with a node:http implementation that has no five-minute headers timeout, so long CPU-bound prompts are not cut off before the model answers. Other requests are unchanged."
+  }
+}

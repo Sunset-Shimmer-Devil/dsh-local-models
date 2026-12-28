@@ -1,0 +1,4 @@
+# 本地 Ollama 长请求超时修复 bundle：Host 插件，无客户端部分。
+- insert:
+    - id: local-ollama-fetch
+      name: dsh-local-ollama-fetch
